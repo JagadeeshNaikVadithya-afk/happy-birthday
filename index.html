@@ -412,6 +412,107 @@
             }
         }
 
+        @keyframes dramaticEntrance {
+            0% {
+                transform: scale(0) rotate(-10deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.15) rotate(2deg);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 
+                             0 0 40px rgba(255, 215, 0, 0.5), 
+                             0 0 80px rgba(255, 215, 0, 0.3);
+                transform: scale(1);
+            }
+            50% {
+                text-shadow: 0 4px 25px rgba(0, 0, 0, 0.9), 
+                             0 0 60px rgba(255, 215, 0, 0.7), 
+                             0 0 100px rgba(255, 215, 0, 0.5);
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes floatHeart {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+                opacity: 1;
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .sparkle-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #FFD700;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #FFD700;
+            animation: twinkle 2s infinite;
+        }
+
+        /* Particle disintegration effect */
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #8B2F4D;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        @keyframes disintegrate {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        .disintegrating {
+            animation: fadeOutDissolve 2s forwards;
+        }
+
+        @keyframes fadeOutDissolve {
+            0% {
+                opacity: 1;
+                filter: blur(0px);
+            }
+            50% {
+                opacity: 0.5;
+                filter: blur(2px);
+            }
+            100% {
+                opacity: 0;
+                filter: blur(5px);
+            }
+        }
+
         .cupcake {
             position: absolute;
             font-size: 40px;
@@ -763,10 +864,22 @@
             
             <!-- Final romantic message -->
             <div id="final-love-message" style="opacity: 0; transition: opacity 2s; margin-top: 80px;">
-                <h1 style="font-family: 'Playfair Display', serif; font-size: 4.5rem; color: #FFD700; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 0 0 30px rgba(255, 215, 0, 0.3); font-style: italic; animation: pulse 2s ease-in-out infinite;">
+                <!-- Floating romantic hearts around the text -->
+                <div id="love-hearts" style="position: absolute; width: 100%; height: 100%; pointer-events: none; display: none;">
+                    <div style="position: absolute; left: 10%; top: 20%; font-size: 40px; animation: floatHeart 3s ease-in-out infinite; animation-delay: 0s;">💕</div>
+                    <div style="position: absolute; right: 15%; top: 25%; font-size: 35px; animation: floatHeart 3s ease-in-out infinite; animation-delay: 0.5s;">💖</div>
+                    <div style="position: absolute; left: 15%; bottom: 30%; font-size: 38px; animation: floatHeart 3s ease-in-out infinite; animation-delay: 1s;">❤️</div>
+                    <div style="position: absolute; right: 10%; bottom: 35%; font-size: 42px; animation: floatHeart 3s ease-in-out infinite; animation-delay: 1.5s;">💗</div>
+                    <div style="position: absolute; left: 50%; top: 15%; font-size: 30px; animation: floatHeart 3s ease-in-out infinite; animation-delay: 2s;">💝</div>
+                </div>
+                
+                <h1 id="final-text" style="font-family: 'Playfair Display', serif; font-size: 4.5rem; color: #FFD700; text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9), 0 0 40px rgba(255, 215, 0, 0.5), 0 0 80px rgba(255, 215, 0, 0.3); font-style: italic; transform: scale(0); animation: none;">
                     Love you D ❤️<br>
                     <span style="font-size: 2.8rem; display: block; margin-top: 20px; color: #FFEAA7;">from your J</span>
                 </h1>
+                
+                <!-- Sparkle particles around text -->
+                <div id="sparkle-particles" style="position: absolute; width: 100%; height: 100%; pointer-events: none; display: none;"></div>
             </div>
         </div>
     </div>
@@ -1074,13 +1187,18 @@
                             typeText('quote-1', quote1, 50, () => {
                                 typeText('quote-2', quote2, 50, () => {
                                     typeText('quote-3', quote3, 50, () => {
-                                        // After all quotes are done, wait 3 seconds then fade out ENTIRE SCREEN
+                                        // After all quotes are done, wait 3 seconds then disintegrate like sand
                                         setTimeout(() => {
-                                            // Fade out the entire secret screen
-                                            secretScreen.style.transition = 'opacity 2s';
-                                            secretScreen.style.opacity = '0';
+                                            // Start disintegration effect
+                                            disintegrateQuotes();
                                             
-                                            // After fade out, change background and show final message
+                                            // After disintegration starts, fade out entire screen
+                                            setTimeout(() => {
+                                                secretScreen.style.transition = 'opacity 2s';
+                                                secretScreen.style.opacity = '0';
+                                            }, 1500); // Give time for particles to start floating
+                                            
+                                            // After screen fades out, change background and show final message
                                             setTimeout(() => {
                                                 // Change to wedding photo background
                                                 secretScreen.style.backgroundImage = 'url("background.jpg")';
@@ -1101,9 +1219,26 @@
                                                 // Show final love message after screen fades in
                                                 setTimeout(() => {
                                                     document.getElementById('final-love-message').style.opacity = '1';
+                                                    
+                                                    // Trigger dramatic entrance animation
+                                                    setTimeout(() => {
+                                                        const finalText = document.getElementById('final-text');
+                                                        finalText.style.animation = 'dramaticEntrance 1.5s ease-out forwards, pulseGlow 3s ease-in-out infinite 1.5s';
+                                                        
+                                                        // Show floating hearts
+                                                        setTimeout(() => {
+                                                            document.getElementById('love-hearts').style.display = 'block';
+                                                        }, 800);
+                                                        
+                                                        // Create sparkle particles
+                                                        setTimeout(() => {
+                                                            createSparkleParticles();
+                                                        }, 1000);
+                                                        
+                                                    }, 200);
                                                 }, 1000);
                                                 
-                                            }, 2000); // Wait for fade out to complete
+                                            }, 3500); // Wait for disintegration and fade out
                                             
                                         }, 3000); // Wait 3 seconds after quotes finish
                                     });
@@ -1116,6 +1251,91 @@
                     
                 }, 500);
             }, 1500);
+        }
+
+        // Create sparkle particles around final message
+        function createSparkleParticles() {
+            const container = document.getElementById('sparkle-particles');
+            container.style.display = 'block';
+            
+            for (let i = 0; i < 30; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle-particle';
+                
+                // Random position around the text area
+                const angle = (Math.PI * 2 * i) / 30;
+                const radius = 200 + Math.random() * 100;
+                const x = 50 + Math.cos(angle) * radius;
+                const y = 50 + Math.sin(angle) * radius;
+                
+                sparkle.style.left = x + '%';
+                sparkle.style.top = y + '%';
+                sparkle.style.animationDelay = Math.random() * 2 + 's';
+                
+                container.appendChild(sparkle);
+            }
+        }
+
+        // Disintegrate text into particles like sand
+        function disintegrateQuotes() {
+            const quotes = [
+                document.getElementById('quote-1'),
+                document.getElementById('quote-2'),
+                document.getElementById('quote-3')
+            ];
+            
+            quotes.forEach((quote, quoteIndex) => {
+                if (!quote || !quote.textContent) return;
+                
+                const rect = quote.getBoundingClientRect();
+                const text = quote.textContent;
+                
+                // Create particles from text
+                const particleCount = Math.min(text.length * 3, 200); // 3 particles per character, max 200
+                
+                for (let i = 0; i < particleCount; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    
+                    // Random position within the text bounds
+                    const startX = rect.left + Math.random() * rect.width;
+                    const startY = rect.top + Math.random() * rect.height;
+                    
+                    particle.style.left = startX + 'px';
+                    particle.style.top = startY + 'px';
+                    
+                    // Random direction (up and outward like sand blowing away)
+                    const angle = -Math.PI/2 + (Math.random() - 0.5) * Math.PI; // Mostly upward
+                    const distance = 100 + Math.random() * 300;
+                    const tx = Math.cos(angle) * distance;
+                    const ty = Math.sin(angle) * distance;
+                    
+                    particle.style.setProperty('--tx', tx + 'px');
+                    particle.style.setProperty('--ty', ty + 'px');
+                    
+                    // Stagger animation based on quote order
+                    const delay = quoteIndex * 0.3 + Math.random() * 0.5;
+                    particle.style.animation = `disintegrate ${1.5 + Math.random() * 0.5}s ease-out ${delay}s forwards`;
+                    
+                    // Random particle color variations (burgundy shades)
+                    const colors = ['#8B2F4D', '#A0394F', '#6B1F3D', '#9B2F4A'];
+                    particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    document.getElementById('typing-container').appendChild(particle);
+                    
+                    // Remove particle after animation
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.remove();
+                        }
+                    }, (delay + 2) * 1000);
+                }
+                
+                // Fade out the original text with blur effect
+                setTimeout(() => {
+                    quote.classList.add('disintegrating');
+                }, quoteIndex * 300);
+            });
         }
 
         // Initialize on page load
